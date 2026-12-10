@@ -2,7 +2,7 @@ from unittest.mock import patch
 from llm.parser import parse
 from llm.parse_schema import ParseSchema, MacroField
 from models.meal_plan_request import MealPlanRequest
-from models.parsing_error import ParsingError
+from models.results import ParsingError
 import pytest
 
 @patch("llm.parser.llm_call")

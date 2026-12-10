@@ -1,4 +1,4 @@
-from models.solver_success import SolverSuccess
+from models.results import SolverSuccess
 from llm.format_response import format_response
 import unittest
 

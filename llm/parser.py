@@ -1,7 +1,7 @@
 from llm.parse_schema import ParseSchema
 from models.meal_plan_request import MealPlanRequest
 from pydantic import ValidationError
-from models.parsing_error import ParsingError
+from models.results import ParsingError
 from dotenv import load_dotenv
 import anthropic
 

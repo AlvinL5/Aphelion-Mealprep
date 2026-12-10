@@ -3,8 +3,7 @@ from pydantic import BaseModel
 from contextlib import asynccontextmanager
 from llm.format_response import build_display_lookup
 from llm.parser import parse
-from models.parsing_error import ParsingError
-from models.solver_failure import SolverFailure
+from models.results import ParsingError, SolverFailure
 from solver import solver_calc
 from llm.format_response import format_response
 

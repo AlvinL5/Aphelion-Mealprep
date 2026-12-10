@@ -1,4 +1,4 @@
-from models.solver_success import SolverSuccess
+from models.results import SolverSuccess
 import pandas as pd
 
 

@@ -2,8 +2,7 @@ import pandas as pd
 from solver import solver_calc
 from tests.test_data import ingredients_df, prices_df
 from models.meal_plan_request import MealPlanRequest
-from models.solver_success import SolverSuccess
-from models.solver_failure import SolverFailure
+from models.results import SolverSuccess, SolverFailure
 
 def test_feasible_calories():
     request = MealPlanRequest(min_calories = 1, max_calories = 100)

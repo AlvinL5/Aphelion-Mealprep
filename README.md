@@ -124,9 +124,10 @@ extracted values conflict (e.g. a stated max below a stated min).
 │   └── format_response.py         # Formats SolverSuccess into a plain-text string — no LLM call
 ├── models/
 │   ├── meal_plan_request.py       # MealPlanRequest — validated nutrition/price constraints
-│   ├── solver_success.py          # SolverSuccess — ingredient quantities and nutrient/price totals
-│   ├── solver_failure.py          # SolverFailure — infeasibility message
-│   ├── parsing_error.py           # ParsingError — NL parsing/validation failure message
+│   ├── results.py                 # Pipeline return types
+│   │                              #  SolverSuccess — ingredient quantities and nutrient/price totals
+│   │                              #  SolverFailure — infeasibility message
+│   │                              #  ParsingError  — NL parsing/validation failure message
 │   └── nutrient.py                # NutrientRecord — used when building the ingredient dataset
 ├── data/
 │   ├── ingredients.csv             # ~58 ingredients, USDA FoodData Central macros

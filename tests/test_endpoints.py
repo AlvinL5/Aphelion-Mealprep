@@ -1,10 +1,8 @@
 from unittest.mock import patch
 from starlette.testclient import TestClient
 from main import app
-from models.parsing_error import ParsingError
 from models.meal_plan_request import MealPlanRequest
-from models.solver_failure import SolverFailure
-from models.solver_success import SolverSuccess
+from models.results import SolverSuccess, SolverFailure, ParsingError
 
 
 @patch('main.parse')

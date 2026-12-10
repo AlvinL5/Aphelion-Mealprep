@@ -1,8 +1,7 @@
 import pandas as pd
 from ortools.linear_solver import pywraplp
 from models.meal_plan_request import MealPlanRequest
-from models.solver_success import SolverSuccess
-from models.solver_failure import SolverFailure
+from models.results import SolverSuccess, SolverFailure
 import logging
 
 
@@ -93,12 +92,13 @@ def solver_calc(request: MealPlanRequest, ingredients_df: pd.DataFrame = None, p
 
 if __name__ == "__main__":
     test_request = MealPlanRequest(
-        min_calories=2500, max_calories=3000,
-        min_protein=120,
-        min_carbs=200,
-        max_price=30,
-        max_fat = 30,
-        excluded_ingredients=['whey_protein_generic', 'lentils', 'chickpeas', 'bacon', 'black_beans'],
+        min_calories=2800, max_calories=3000,
+        min_protein=140,
+        min_carbs=150,
+        max_price=10,
+        max_fat = 70,
+        calorie_percent_max = 0.3,
+        excluded_ingredients = ['whey_protein_generic', 'lentils', 'chickpeas', 'bacon', 'black_beans', 'egg_whole_raw'],
     )
     print(solver_calc(test_request))
 
