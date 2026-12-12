@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field, model_validator
 
 class MealPlanRequest(BaseModel):
     min_calories: float = Field(gt=0)
-    max_calories: float = Field(gt=0)
+    max_calories: float | None = Field(gt=0, default=None)
     min_protein: float = Field(ge=0, default = 0)
     max_protein: float | None = Field(ge=0, default=None)
     min_carbs: float = Field(ge=0, default = 0)
