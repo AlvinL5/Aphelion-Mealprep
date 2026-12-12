@@ -1,5 +1,7 @@
 # Aphelion Mealprep
 
+[![Tests](https://github.com/AlvinL5/Aphelion-Mealprep/actions/workflows/tests.yml/badge.svg)](https://github.com/AlvinL5/Aphelion-Mealprep/actions/workflows/tests.yml)
+
 A meal-plan optimizer. Aphelion Mealprep finds the most cost-effective meal
 plan for your nutritional needs using FDC macronutrient data and a price table.
 
@@ -28,7 +30,7 @@ Failed solves tell the user directly that their plan wasn't feasible.
 ## Setup
 
 ### Prerequisites
-- Python 3.11+
+- Python 3.14
 - An Anthropic API key
 
 ### Installation
