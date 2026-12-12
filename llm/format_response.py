@@ -1,10 +1,11 @@
+from data.dataset import load_ingredients
 from models.results import SolverSuccess
 import pandas as pd
 
 
 def build_display_lookup(df: pd.DataFrame = None) -> dict[str, str]:
     if df is None:
-        df = pd.read_csv('data/ingredients.csv')
+        df = load_ingredients()
     return dict(zip(df["name"], df["display_name"]))
 
 def format_response(mealplan: SolverSuccess, display_names: dict[str, str]) -> str:

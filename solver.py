@@ -1,5 +1,6 @@
 import pandas as pd
 from ortools.linear_solver import pywraplp
+from data.dataset import load_ingredients, load_prices
 from models.meal_plan_request import MealPlanRequest
 from models.results import SolverSuccess, SolverFailure
 import logging
@@ -8,9 +9,9 @@ import logging
 
 def solver_calc(request: MealPlanRequest, ingredients_df: pd.DataFrame = None, prices_df: pd.DataFrame = None):
     if ingredients_df is None:
-        ingredients_df = pd.read_csv('data/ingredients.csv')
+        ingredients_df = load_ingredients()
     if prices_df is None:
-        prices_df = pd.read_csv('data/prices.csv')
+        prices_df = load_prices()
     merged_df = pd.merge(ingredients_df, prices_df, on = 'name', how = 'inner')
     dropped = set(ingredients_df['name']) - set(merged_df['name'])
     if dropped:
