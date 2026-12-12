@@ -34,3 +34,14 @@ def test_success(mock_solver, mock_parse):
         response = client.post("/plan", json={"user_input": "anything"})
     assert response.status_code == 200
     assert isinstance(response.json()['plan'], str)
+
+
+@patch('main.parse')
+def test_plan_honours_a_plain_word_exclusion_end_to_end(mock_parse):
+    mock_parse.return_value = MealPlanRequest(min_calories = 2500, excluded_ingredients = ['white rice'])
+    with TestClient(app) as client:
+        response = client.post("/plan", json={"user_input": "2500 calories, no white rice"})
+    assert response.status_code == 200
+    plan = response.json()['plan']
+    assert 'White Rice (Enriched)' not in plan.split('Left out as requested:')[0]
+    assert 'Left out as requested: White Rice (Enriched)' in plan

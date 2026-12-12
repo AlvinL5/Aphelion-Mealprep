@@ -14,6 +14,9 @@ no such plan exists, it says so directly. You can also exclude specific
 ingredients and limit any single ingredient's share of total calories to 
 increase variety.
 
+A minimum without a maximum is a valid request: "at least 2500 calories and
+at least 150g protein" is solved as floors only, with no upper bound implied.
+
 ## Architecture
 
 Once the user enters their request, it's processed by an LLM to build a
@@ -81,20 +84,49 @@ didn't mention — and builds a `MealPlanRequest` internally:
 
 | Field | Type | Notes |
 |---|---|---|
-| `min_calories`, `max_calories` | float | Required internally; a request with no calorie information will fail to parse |
+| `min_calories`, `max_calories` | float, float or null | `min_calories` is required internally; `max_calories` is optional. A request with no calorie information at all will fail to parse |
 | `min_protein`, `min_carbs`, `min_fat` | float | Default 0 if not mentioned |
 | `max_protein`, `max_carbs`, `max_fat` | float or null | Only set if you state an upper bound |
 | `max_price` | float or null | Budget ceiling |
 | `calorie_percent_max` | float (0–1) or null | Caps any single ingredient at this fraction of total calories, for variety |
 | `excluded_ingredients` | list[str] | Ingredients to exclude entirely |
 
+#### Excluding ingredients
+
+`excluded_ingredients` is matched against the ingredient table, not against an
+exact identifier. Case, spacing, punctuation and simple plurals are folded, and
+an entry matches every ingredient whose name or display name contains all of
+its words:
+
+| You ask to exclude | Ingredients removed |
+|---|---|
+| `eggs` | `egg_whole_raw` |
+| `chicken breast` | both the skin-on and skinless cuts |
+| `white rice` | `white_rice_enriched` |
+| `rice` | `white_rice_enriched` and `brown_rice` |
+| `whey protein` | `whey_protein_generic` |
+
+An entry that matches nothing is never dropped silently: the plan ends with a
+warning naming it, so a typo or a food the table does not carry is visible
+instead of being mistaken for a satisfied request.
+
+```json
+{
+  "plan": "Your optimal mealplan is:\n685g of White Rice (Enriched)\nCalorie Total: 2500\nProtein Total: 49g\nCarbs Total: 548g\nFat Total: 5g\nTotal Price: $1.01\nLeft out as requested: Whole Egg\nWarning: 'gluten-free sourdough' matched no ingredient in the dataset and was not applied.\n"
+}
+```
+
 #### Successful response — `200 OK`
 
 ```json
 {
-  "plan": "Your optimal mealplan is:\n193g of Egg, whole, raw\n734g of Pasta, dry, enriched\nCalorie Total: 3000\nProtein Total: 120g\nCarbs Total: 550g\nFat Total: 29g\nTotal Price: $2.55\n"
+  "plan": "Your optimal mealplan is:\n193g of Whole Egg\n734g of Pasta (Dry, Enriched)\nCalorie Total: 3000\nProtein Total: 120g\nCarbs Total: 550g\nFat Total: 29g\nTotal Price: $2.55\nLeft out as requested: Bacon, Black Beans, Chickpeas, Lentils, Whey Protein\nNote: no price on file, so not considered: Chicken Breast (Skin-On), Tempeh\n"
 }
 ```
+
+The last two lines are optional and only appear when they apply: the first
+lists the ingredients the exclusions removed, the second lists ingredients the
+price table does not cover, which the solver therefore cannot use.
 
 #### Error responses — `422 Unprocessable Entity`
 
@@ -105,7 +137,14 @@ Both failure modes return the same shape with different message texts.
 ```
 
 Returned when the request is well-formed but no ingredient combination
-satisfies it (e.g. the budget is too low for the calorie floor).
+satisfies it (e.g. the budget is too low for the calorie floor). When the price
+table is incomplete, the message names the ingredients the solver could not
+consider, since a missing price can be the reason a reachable goal looks
+unreachable:
+
+```json
+{ "detail": "Not possible with given constraints. Ingredients with no price on file, so not considered: chicken_breast_skin_on, tempeh." }
+```
 
 ```json
 { "detail": "1 validation error for MealPlanRequest\nmax_protein\n  Value error, protein max cannot be less than protein min ..." }
@@ -134,12 +173,15 @@ extracted values conflict (e.g. a stated max below a stated min).
 ├── data/
 │   ├── ingredients.csv             # ~58 ingredients, USDA FoodData Central macros
 │   ├── prices.csv                  # Manually-entered prices per 100g
+│   ├── dataset.py                  # Loads both tables relative to this package, not the working directory
+│   ├── ingredient_match.py         # Resolves "eggs" / "white rice" onto ingredient identifiers
 │   └── fdc_mapping.py              # Ingredient → FDC ID mapping used to build ingredients.csv
 ├── scripts/
 │   ├── fetch_nutrients.py          # Pulls macro data from USDA FDC and writes ingredients.csv
 │   └── check_ids.py                # Validates FDC IDs used in fdc_mapping.py
 └── tests/
     ├── test_solver.py              # Feasible, budget-infeasible, macro-infeasible cases
+    ├── test_exclusions.py          # Exclusion matching, calorie floors, solver statuses, data paths
     ├── test_format_response.py     # String output formatting
     ├── test_parser.py              # NL → MealPlanRequest conversion, including min/max conflicts
     └── test_endpoints.py           # Full request/response cycle via TestClient, with parser/solver mocked
@@ -154,6 +196,7 @@ pytest
 Covered:
 
 - **Solver** (`test_solver.py`) — a feasible request, a budget-infeasible request, and a macro-infeasible request (protein floor unreachable with the relevant ingredient excluded). Infeasibility tests currently only assert that a `SolverFailure` is returned, not which specific constraint caused it.
+- **Exclusions** (`test_exclusions.py`) — plain-word exclusion matching (`eggs`, `chicken breast`, `white rice`, plurals, case and punctuation), exclusions that match nothing, excluded ingredients never reaching the plan, a calorie floor with no ceiling, a solver status that is not `INFEASIBLE`, and loading the CSVs from an unrelated working directory.
 - **Response formatting** (`test_format_response.py`) — verifies the plain-text output string matches expected values and rounding.
 - **NL parsing** (`test_parser.py`) — stated min/max ranges, approximate values (converted to a ±10% range), and a case where the LLM extracts a self-contradictory range (min > max), which is expected to return a `ParsingError`.
 - **Endpoint** (`test_endpoints.py`) — the full `/plan` request/response cycle via `TestClient`, with the parser and solver mocked, covering the parse-error, solver-error, and success paths.

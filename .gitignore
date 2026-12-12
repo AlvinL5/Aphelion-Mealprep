@@ -1,6 +1,11 @@
 venv/
+.venv/
 .env
 __pycache__/
 *.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
 .DS_Store
 mealprep-project-knowledge.md

@@ -1,22 +1,46 @@
-import pandas as pd
-from ortools.linear_solver import pywraplp
-from models.meal_plan_request import MealPlanRequest
-from models.results import SolverSuccess, SolverFailure
 import logging
 
+import pandas as pd
+from ortools.linear_solver import pywraplp
+
+from data.dataset import load_ingredients, load_prices
+from data.ingredient_match import resolve_exclusions
+from models.meal_plan_request import MealPlanRequest
+from models.results import SolverFailure, SolverSuccess
+
+STATUS_NAMES = {
+    getattr(pywraplp.Solver, name): name
+    for name in ("OPTIMAL", "FEASIBLE", "INFEASIBLE", "UNBOUNDED", "ABNORMAL", "NOT_SOLVED")
+}
+
+INFEASIBLE_MESSAGE = "Not possible with given constraints."
+
+
+def _unpriced_note(names):
+    if not names:
+        return ""
+    return f" Ingredients with no price on file, so not considered: {', '.join(names)}."
 
 
 def solver_calc(request: MealPlanRequest, ingredients_df: pd.DataFrame = None, prices_df: pd.DataFrame = None):
     if ingredients_df is None:
-        ingredients_df = pd.read_csv('data/ingredients.csv')
+        ingredients_df = load_ingredients()
     if prices_df is None:
-        prices_df = pd.read_csv('data/prices.csv')
+        prices_df = load_prices()
     merged_df = pd.merge(ingredients_df, prices_df, on = 'name', how = 'inner')
-    dropped = set(ingredients_df['name']) - set(merged_df['name'])
-    if dropped:
-        logging.warning(f'Ingredients dropped due to missing prices: {sorted(dropped)}')
 
-    included_df = merged_df[~merged_df['name'].isin(request.excluded_ingredients)]
+    exclusion = resolve_exclusions(request.excluded_ingredients, ingredients_df)
+    unpriced = sorted(n for n in set(ingredients_df['name']) - set(merged_df['name'])
+                      if n not in exclusion.names)
+    if unpriced:
+        logging.warning(f'Ingredients dropped due to missing prices: {unpriced}')
+
+    included_df = merged_df[~merged_df['name'].isin(exclusion.names)]
+    if included_df.empty:
+        return SolverFailure(
+            message = "No ingredient is left to build a plan from: every ingredient was excluded or has no price on file.",
+            unpriced_ingredients = unpriced,
+        )
 
     solver = pywraplp.Solver.CreateSolver('GLOP')
     calories_eq = 0
@@ -86,9 +110,18 @@ def solver_calc(request: MealPlanRequest, ingredients_df: pd.DataFrame = None, p
                 fat_total += value * nutrient_dict[var]['fat']
                 price_total += value * nutrient_dict[var]['price']
 
-        return SolverSuccess(ingredients_grams = plan, calories_total = calories_total, protein_total = protein_total, carbs_total = carbs_total, fat_total = fat_total, price_total = price_total)
-    else:
-        return SolverFailure(message = "Not possible with given constraints.")
+        return SolverSuccess(ingredients_grams = plan, calories_total = calories_total, protein_total = protein_total, carbs_total = carbs_total, fat_total = fat_total, price_total = price_total,
+                             excluded_ingredients = list(exclusion.names), unmatched_exclusions = list(exclusion.unmatched),
+                             unpriced_ingredients = unpriced)
+    if status == pywraplp.Solver.INFEASIBLE:
+        return SolverFailure(message = INFEASIBLE_MESSAGE + _unpriced_note(unpriced), unpriced_ingredients = unpriced)
+
+    # A status of ABNORMAL, NOT_SOLVED or UNBOUNDED says the model did not finish,
+    # which is not the same answer as "no combination of ingredients fits".
+    return SolverFailure(
+        message = f"Solver stopped with status {STATUS_NAMES.get(status, status)}; this is not a statement that the request is impossible.",
+        unpriced_ingredients = unpriced,
+    )
 
 if __name__ == "__main__":
     test_request = MealPlanRequest(
@@ -101,5 +134,3 @@ if __name__ == "__main__":
         excluded_ingredients = ['whey_protein_generic', 'lentils', 'chickpeas', 'bacon', 'black_beans', 'egg_whole_raw'],
     )
     print(solver_calc(test_request))
-
-
