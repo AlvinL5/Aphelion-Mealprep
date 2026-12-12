@@ -132,7 +132,7 @@ extracted values conflict (e.g. a stated max below a stated min).
 │   │                              #  ParsingError  — NL parsing/validation failure message
 │   └── nutrient.py                # NutrientRecord — used when building the ingredient dataset
 ├── data/
-│   ├── ingredients.csv             # ~58 ingredients, USDA FoodData Central macros
+│   ├── ingredients.csv             # 37 ingredients, USDA FoodData Central macros
 │   ├── prices.csv                  # Manually-entered prices per 100g
 │   └── fdc_mapping.py              # Ingredient → FDC ID mapping used to build ingredients.csv
 ├── scripts/

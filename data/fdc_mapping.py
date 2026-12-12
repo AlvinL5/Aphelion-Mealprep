@@ -1,9 +1,5 @@
 INGREDIENT_FDC_IDS = {
     # Chicken
-    "chicken_breast_skin_on": {
-        "fdc_id": 171474,
-        "display_name": "Chicken Breast (Skin-On)",
-    },
     "chicken_breast_skin_off": {
         "fdc_id": 171077,
         "display_name": "Chicken Breast (Skinless)",
@@ -109,10 +105,6 @@ INGREDIENT_FDC_IDS = {
     "tofu_firm": {
         "fdc_id": 172475,
         "display_name": "Firm Tofu",
-    },
-    "tempeh": {
-        "fdc_id": 174272,
-        "display_name": "Tempeh",
     },
     "lentils": {
         "fdc_id": 172420,
