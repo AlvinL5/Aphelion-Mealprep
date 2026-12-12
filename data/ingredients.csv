@@ -1,5 +1,4 @@
 name,display_name,fdc_id,calories_per_100g,protein_g_per_100g,carbs_g_per_100g,fat_g_per_100g
-chicken_breast_skin_on,Chicken Breast (Skin-On),171474,172.0,20.85,0.0,9.25
 chicken_breast_skin_off,Chicken Breast (Skinless),171077,120.0,22.5,0.0,2.62
 chicken_thigh_skin_on,Chicken Thigh (Skin-On),172385,221.0,16.52,0.25,16.61
 chicken_thigh_skin_off,Chicken Thigh (Skinless),173627,121.0,19.66,0.0,4.12
@@ -23,7 +22,6 @@ cottage_cheese_2pct,Cottage Cheese (2%),172182,81.0,10.45,4.76,2.27
 whey_protein_generic,Whey Protein,173180,352.0,78.13,6.25,1.56
 whole_milk_vitamin_d,Whole Milk,171265,61.0,3.15,4.8,3.25
 tofu_firm,Firm Tofu,172475,144.0,17.27,2.78,8.72
-tempeh,Tempeh,174272,192.0,20.29,7.64,10.8
 lentils,Lentils,172420,352.0,24.63,63.35,1.06
 black_beans,Black Beans,173734,341.0,21.6,62.36,1.42
 chickpeas,Chickpeas,173756,378.0,20.47,62.95,6.04
